@@ -288,9 +288,16 @@ bool pc_gfx_init(const char *title, int scale) {
     if (scale < 1) {
         scale = 1;
     }
+    /* Test hook (plateforme, mods/pkpc): PHG_HIDDEN_WINDOW=1 creates the
+     * window hidden, so automated runs never show a window nor take focus.
+     * The OpenGL context still works; PHG_DUMP_FRAMES reads the CPU
+     * framebuffers, so captures are unchanged. */
+    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
+    if (getenv("PHG_HIDDEN_WINDOW") != NULL) {
+        window_flags |= SDL_WINDOW_HIDDEN;
+    }
     s_window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                PC_SCREEN_W * scale, PC_SCREEN_H * 2 * scale,
-                                SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+                                PC_SCREEN_W * scale, PC_SCREEN_H * 2 * scale, window_flags);
     if (s_window == NULL) {
         pc_warn("SDL_CreateWindow failed: %s", SDL_GetError());
         return false;
